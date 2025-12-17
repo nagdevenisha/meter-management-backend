@@ -3,6 +3,9 @@ import { DataSource } from "typeorm";
 import * as entities from "./entities";
 import { env } from "../config/env";
 
+console.log("Postgres password:", env.postgres.password);
+
+
 export const AppDataSource = new DataSource({
   type: "postgres",
   host: env.postgres.host,
@@ -11,9 +14,7 @@ export const AppDataSource = new DataSource({
   password: env.postgres.password,
   database: env.postgres.database,
 
-  ssl: {
-    rejectUnauthorized: false,
-  },
+  ssl: false,
 
   synchronize: false, // keep as you want
   logging: env.nodeEnv === "development",

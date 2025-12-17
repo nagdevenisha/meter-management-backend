@@ -74,7 +74,7 @@
     "migrate:gen": "dotenv -e .env -- ts-node ./node_modules/typeorm/cli.js migration:generate src/database/migrations/Init -d src/database/connection.ts",
     "seed:admin": "dotenv -e .env -- ts-node src/database/seeds/admin.ts",
     "seed:events": "ts-node src/database/seeds/events.ts",
-    "dev": "dotenv -e .env -- nodemon",
+    "dev": "dotenv -e .env -- nodemon --watch src --exec ts-node src/server.ts",
     "migrate:create": "dotenv -e .env -- ts-node ./node_modules/typeorm/cli.js migration:create"
   },
   "keywords": [],

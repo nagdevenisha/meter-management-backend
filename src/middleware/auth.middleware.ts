@@ -17,6 +17,10 @@ declare global {
 export const protect = async (req: Request, res: Response, next: NextFunction) => {
   let token: string | undefined;
 
+  console.log("🔍 protect middleware running"); // ← Add this
+  console.log("📧 Raw Authorization header:", req.headers.authorization); // ← Add this
+  console.log("🍪 Signed cookies:", req.signedCookies); // ← Add this
+
   // Check Authorization header
   if (req.headers.authorization?.startsWith("Bearer")) {
     token = req.headers.authorization.split(" ")[1];

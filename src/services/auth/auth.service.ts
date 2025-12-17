@@ -11,7 +11,7 @@ import {
   RefreshPayload,
   verifyToken,
 } from "../../config/jwt";
-import { sendAccountCreationEmail } from "../../utils/email";
+import { sendAccountCreationEmail, sendNewPassword } from "../../utils/email";
 import { randomBytes } from "crypto";
 import { MoreThan } from "typeorm";
 
@@ -45,7 +45,7 @@ export class AuthService {
 
     const user = this.userRepo.create({
       email: dto.email,
-      password: hash,
+      password: tempPassword,
       name: dto.name,
       role: dto.role ?? UserRole.VIEWER,
       isActive: false,
@@ -64,6 +64,9 @@ export class AuthService {
 
   // 2. LOGIN
   async login(email: string, password: string, res: any) {
+    console.log("Incoming password length:", password.length);
+    console.log("Incoming password (hex):", Buffer.from(password).toString('hex'));
+    console.log("Stored hash:", password);
     const user = await this.userRepo.findOne({ where: { email } });
     if (!user || !(await comparePassword(password, user.password))) {
       throw new Error("Invalid credentials");
@@ -130,7 +133,7 @@ export class AuthService {
     const tokenRecord = await this.refreshRepo.findOne({
       where: {
         token: refreshToken,
-        userId: Number(payload.id),                 // convert to number
+        userId: payload.id,                 // convert to number
         revoked: false,
         expiresAt: MoreThan(new Date()),
       },
@@ -216,8 +219,28 @@ export class AuthService {
 
   // 8. REVOKE ALL TOKENS
   async revokeRefreshTokens(userId: string) {
-    await this.refreshRepo.update({ userId: Number(userId) }, { revoked: true });
+    await this.refreshRepo.update( { userId: userId }, { revoked: true });
   }
+
+//  9 forgot password
+  async forgotPassword(dto: { email: string }) {
+  const user = await this.userRepo.findOneBy({ email: dto.email });
+  if (!user) throw new Error("Email not found");
+
+  // Generate a temporary password
+  const tempPassword = randomBytes(8).toString("hex");
+  const hash = await hashPassword(tempPassword);
+
+ await this.userRepo.update({ email: dto.email }, { password: hash});
+
+  // Send new password via email (make sure sendNewPassword accepts the email & password)
+  await sendNewPassword(user.email, tempPassword);
+
+  return "New password sent successfully";
+}
+
+
+
 
   async getAllUsers(params: GetAllUsersParams) {
   const {
@@ -283,3 +306,4 @@ export class AuthService {
   };
 }
 }
+

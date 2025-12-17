@@ -6,6 +6,7 @@ import {
   ManyToOne,
   Index,
   CreateDateColumn,
+  JoinColumn,
 } from "typeorm";
 import { User } from "./User";
 
@@ -18,10 +19,13 @@ export class RefreshToken {
   @Index({ unique: true })
   token!: string;
 
+  // FIXED: must be string if the column is UUID
   @Column({ type: "uuid" })
-  userId!: number;
+  userId!: string;
 
+  // Explicit JoinColumn is recommended when column name !== property name
   @ManyToOne(() => User, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "userId" })
   user!: User;
 
   @Column({ type: "timestamp", nullable: false })

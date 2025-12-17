@@ -23,6 +23,8 @@ export const login = async (req: Request, res: Response) => {
 export const changePassword = async (req: Request, res: Response) => {
   try {
     const { oldPassword, newPassword } = req.body;
+    console.log("oldpassword:",oldPassword,"newpassword:",newPassword)
+    console.log("req.user:",req.user)
     if (!req.user) throw new Error("Unauthorized");
     await service.changePassword(req.user.id, oldPassword, newPassword);
     sendSuccess(res, null, "Password updated");
@@ -78,6 +80,7 @@ export const updateUser = async (req: Request, res: Response) => {
 export const deleteUser = async (req: Request, res: Response) => {
   try {
     const userId = req.params.id; // UUID string
+    console.log("Deleting user with ID:", typeof(userId));
     await service.deleteUser(userId);
     sendSuccess(res, null, "User deleted", 204);
   } catch (e: any) {
@@ -112,3 +115,15 @@ export const getAllUsers = async (req: Request, res: Response) => {
     sendError(res, e.message, 400);
   }
 };
+
+
+export const createNewPassword = async (req: Request, res: Response) => {
+  try {
+    const { email } = req.body;
+    await service.forgotPassword({ email });
+    sendSuccess(res, null, "Password reset email sent");
+  } catch (e: any) {
+    sendError(res, e.message, 400);
+  }
+};
+

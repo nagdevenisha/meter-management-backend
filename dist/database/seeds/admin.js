@@ -14,11 +14,11 @@ const seedAdmin = async () => {
         await connection_1.AppDataSource.destroy();
         return;
     }
-    const hash = await (0, encryption_1.hashPassword)("Admin123!");
+    const hash = await (0, encryption_1.hashPassword)("Guest123!");
     await repo.insert({
-        email: "admin@inditronics.com",
+        email: "guest@inditronics.com",
         password: hash,
-        name: "Indirex Admin",
+        name: "Indirex Guest",
         role: User_1.UserRole.ADMIN
     });
     console.log("Admin seeded");
