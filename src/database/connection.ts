@@ -14,7 +14,9 @@ export const AppDataSource = new DataSource({
   password: env.postgres.password,
   database: env.postgres.database,
 
-  ssl: false,
+  ssl: {
+    rejectUnauthorized: false,
+  },
 
   synchronize: false, // keep as you want
   logging: env.nodeEnv === "development",

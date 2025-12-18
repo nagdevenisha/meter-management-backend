@@ -30,6 +30,7 @@ export const getMeters = async (req: Request, res: Response) => {
   try {
     const { page, limit } = req.query;
     const data = await service.getMeters({ page: Number(page), limit: Number(limit) });
+    console.log(data)
     sendSuccess(res, data, "Meters listed");
   } catch (e: any) {
     sendError(res, e.message, 500);

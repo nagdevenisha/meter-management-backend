@@ -26,7 +26,11 @@ export const createJob = [
       if (!req.file) throw new Error("No file uploaded");
       if (!req.user) throw new Error("Unauthorized");
 
+      console.log("IN create Job");
+
       const { version, bucketName, thingGroupName, thingNames, downloadPath } = req.body;
+      console.log(req.body);
+  
       const job = await service.createOtaJob(req.file, req.user, {
         version,
         bucketName: bucketName || env.aws.defaultBucket,
@@ -53,3 +57,5 @@ export const getMyJobs = async (req: Request, res: Response) => {
     sendError(res, e.message, 400);
   }
 };
+
+
