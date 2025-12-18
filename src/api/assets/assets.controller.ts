@@ -7,7 +7,7 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
 });
-
+ 
 const service = new AssetsService();
 
 export const uploadMeters = [
@@ -28,14 +28,24 @@ export const uploadMeters = [
 
 export const getMeters = async (req: Request, res: Response) => {
   try {
-    const { page, limit } = req.query;
-    const data = await service.getMeters({ page: Number(page), limit: Number(limit) });
-    console.log(data)
+    const { page, limit, meterId, status, powerHATStatus, groupName } =
+      req.query;
+
+    const data = await service.getMeters({
+      page: Number(page),
+      limit: Number(limit),
+      meterId: meterId as string,
+      status: status as any,
+      powerHATStatus: powerHATStatus as string,
+      groupName: groupName as string,
+    });
+
     sendSuccess(res, data, "Meters listed");
   } catch (e: any) {
     sendError(res, e.message, 500);
   }
 };
+
 
 export const updateMeter = async (req: Request, res: Response) => {
   try {

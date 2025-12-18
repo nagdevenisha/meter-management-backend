@@ -21,7 +21,7 @@ import {
   updateMeterSchema,
 } from "./assets.validation";
 import Joi from "joi";
-
+ 
 const router = Router();
 
 router.use(protect, authorize(UserRole.ADMIN, UserRole.DEVELOPER));
